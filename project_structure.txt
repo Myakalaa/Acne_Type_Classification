@@ -1,0 +1,44 @@
+Acne Type Classification Project Structure
+==========================================
+
+Acne_Type_Classification/
+├── Acne_Type_Classification/    # Project settings and core configuration
+│   ├── settings.py              # Django settings
+│   ├── urls.py                  # Root URL configuration
+│   ├── wsgi.py                  # WSGI entry point
+│   ├── asgi.py                  # ASGI entry point
+│   └── views.py                 # Core project-level views
+├── admins/                      # Administrator management application
+│   ├── admin.py                 # Admin registration
+│   ├── apps.py                  # App configuration
+│   ├── models.py                # Admin-related models
+│   ├── views.py                 # Admin dashboard and user management logic
+│   └── tests.py                 # App tests
+├── users/                       # User management and prediction application
+│   ├── forms.py                 # User registration and profile forms
+│   ├── models.py                # User profiles and prediction history models
+│   ├── views.py                 # Main application logic (prediction, live detection, history)
+│   ├── apps.py                  # App configuration
+│   └── migrations/              # Database migration files
+├── templates/                   # HTML templates for the project
+│   ├── admins/                  # Admin-specific templates (Home, User management)
+│   ├── users/                   # User-specific templates (Prediction, History, Live detection)
+│   │   └── partials/            # Reusable UI components
+│   ├── base.html                # Global base template
+│   ├── index.html               # Landing page
+│   ├── UserLogin.html           # Login page
+│   └── UserRegistrations.html   # Registration page
+├── static/                      # Static files (CSS, JS, Images)
+│   ├── assets/                  # Project assets (modern UI components)
+│   └── images/                  # System images
+├── media/                       # User-uploaded files and datasets
+│   └── Dataset/                 # Acne dataset for model training/reference
+├── yolov5/                      # YOLOv5 object detection framework
+│   ├── models/                  # YOLO model architectures
+│   ├── utils/                   # YOLO utility functions
+│   └── export.py                # Model export scripts
+├── db.sqlite3                   # Project database
+├── manage.py                    # Django management script
+├── README.md                    # Project documentation
+├── requirements.txt             # Project dependencies
+└── project_structure.txt        # This file

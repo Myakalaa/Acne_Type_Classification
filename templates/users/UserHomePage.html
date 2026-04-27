@@ -1,0 +1,117 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block contents %}
+<style>
+    .btn-dashboard-hero {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(5px);
+        color: white !important;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-dashboard-hero:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-dashboard-hero i {
+        transition: transform 0.3s;
+    }
+
+    .btn-dashboard-hero:hover i {
+        transform: scale(1.2);
+    }
+</style>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="premium-card animate-up overflow-hidden" style="background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%); color: white; border: none; padding: 40px;">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-4 font-weight-bold mb-3">Welcome back, {{ request.session.loggeduser }}!</h1>
+                    <p class="lead opacity-8 mb-4">Your personal health portal is ready. Track your skin progress and perform new AI-driven acne classifications with ease.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'prediction' %}" class="btn-dashboard-hero mr-3 mb-2"><i class="fas fa-stethoscope"></i> New Analysis</a>
+                        <a href="{% url 'live_detection' %}" class="btn-dashboard-hero mb-2"><i class="fas fa-video"></i> Live Feed</a>
+                    </div>
+                </div>
+                <div class="col-md-4 d-none d-md-block text-right">
+                    <i class="fas fa-user-circle opacity-2" style="font-size: 10rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="font-weight-bold mb-4">Core Analysis Tools</h4>
+    </div>
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="premium-card h-100 animate-up" style="animation-delay: 0.1s">
+            <div class="feature-icon bg-soft-primary" style="background: rgba(79, 70, 229, 0.1); color: var(--brand-primary); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                <i class="fas fa-camera"></i>
+            </div>
+            <h5 class="font-weight-bold">Image Prediction</h5>
+            <p class="text-muted small mb-4">Upload skin lesion images and get instant classification results using our deep learning models.</p>
+            <a href="{% url 'prediction' %}" class="btn-premium-outline w-100 text-center text-decoration-none py-2">Start Prediction</a>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="premium-card h-100 animate-up" style="animation-delay: 0.2s">
+            <div class="feature-icon" style="background: rgba(6, 182, 212, 0.1); color: var(--brand-secondary); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                <i class="fas fa-video"></i>
+            </div>
+            <h5 class="font-weight-bold">Live Detection</h5>
+            <p class="text-muted small mb-4">Analyze acne in real-time through your webcam with automatic bounding box detection.</p>
+            <a href="{% url 'live_detection' %}" class="btn-premium-outline w-100 text-center text-decoration-none py-2">Open Camera</a>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="premium-card h-100 animate-up" style="animation-delay: 0.3s">
+            <div class="feature-icon" style="background: rgba(244, 63, 94, 0.1); color: var(--brand-accent); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                <i class="fas fa-history"></i>
+            </div>
+            <h5 class="font-weight-bold">Medical History</h5>
+            <p class="text-muted small mb-4">Review your previous diagnosis reports and track changes over time.</p>
+            <a href="{% url 'UserHistory' %}" class="btn-premium-outline w-100 text-center text-decoration-none py-2">View Reports</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <h4 class="font-weight-bold mb-4">Research & Model Insights</h4>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="premium-card glass h-100 animate-up" style="animation-delay: 0.4s">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <i class="fas fa-chart-bar text-primary"></i>
+                <h6 class="mb-0 font-weight-bold">Dataset Exploratory Analysis</h6>
+            </div>
+            <p class="text-muted small">Understand the distribution of acne types and the data augmentation techniques used in training.</p>
+            <a href="{% url 'eda' %}" class="text-primary small font-weight-bold">Explore Data <i class="fas fa-arrow-right ml-1"></i></a>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="premium-card glass h-100 animate-up" style="animation-delay: 0.5s">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <i class="fas fa-brain text-success"></i>
+                <h6 class="mb-0 font-weight-bold">Model Training Results</h6>
+            </div>
+            <p class="text-muted small">View accuracy curves, loss plots, and performance metrics for our ResNet50 + DCGAN hybrid model.</p>
+            <a href="{% url 'training' %}" class="text-success small font-weight-bold">View Performance <i class="fas fa-arrow-right ml-1"></i></a>
+        </div>
+    </div>
+</div>
+{% endblock %}

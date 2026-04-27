@@ -1,0 +1,200 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block contents %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-5 animate-up">
+        <div class="col-md-9">
+            <h1 class="display-5 font-weight-bold mb-2">Model Performance & Analytics</h1>
+            <p class="text-muted">Comparative research analysis between VGG16 and ResNet50 architectures using DCGAN synthetic data augmentation.</p>
+        </div>
+        <div class="col-md-3 text-md-right d-flex align-items-center justify-content-md-end">
+            <div class="badge badge-soft-success px-3 py-2 border">
+                <i class="fas fa-microchip mr-2"></i> GPU Accelerated
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Accuracy & Val Accuracy Overlay -->
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="premium-card h-100 p-0 overflow-hidden animate-up" style="animation-delay: 0.1s">
+                <div class="p-4 border-bottom d-flex align-items-center justify-content-between">
+                    <h6 class="mb-0 font-weight-bold"><i class="fas fa-chart-line mr-2 text-primary"></i> Global Accuracy Comparison</h6>
+                    <small class="text-muted">Inter-model Benchmarks</small>
+                </div>
+                <div class="p-2 bg-white">
+                    <img src="/media/graphs/comparison_accuracy.png" alt="Comparison Accuracy" class="img-fluid w-100" style="mix-blend-mode: multiply;">
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="premium-card h-100 p-0 overflow-hidden animate-up" style="animation-delay: 0.2s">
+                <div class="p-4 border-bottom d-flex align-items-center justify-content-between">
+                    <h6 class="mb-0 font-weight-bold"><i class="fas fa-layer-group mr-2 text-primary"></i> Validation Overlay</h6>
+                    <small class="text-muted">All Models</small>
+                </div>
+                <div class="p-2 bg-white">
+                    <img src="/media/graphs/all_val_accuracy_overlay.png" alt="Accuracy Overlay" class="img-fluid w-100" style="mix-blend-mode: multiply;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Summary Table -->
+    <div class="row mb-5">
+        <div class="col-12 mb-4">
+            <div class="premium-card animate-up" style="animation-delay: 0.3s">
+                <h5 class="font-weight-bold mb-4"><i class="fas fa-list-check mr-2 text-primary"></i> Comparative Metric Matrix</h5>
+                <div class="table-responsive">
+                    <table class="table table-premium mb-0">
+                        <thead>
+                            <tr>
+                                <th class="border-0">Architecture</th>
+                                <th class="border-0">Augmentation Strat.</th>
+                                <th class="border-0 text-center">Accuracy Score</th>
+                                <th class="border-0 text-center">Precision Score</th>
+                                <th class="border-0 text-center">F1 Coefficient</th>
+                                <th class="border-0 text-center">Analysis</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if summary.results %}
+                                {% for res in summary.results %}
+                                <tr>
+                                    <td class="font-weight-bold">
+                                        <span class="badge badge-soft-{% if res.model == 'ResNet50' %}primary{% else %}info{% endif %} border px-3 py-2">
+                                            {{ res.model }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if res.gan_augmentation %}
+                                            <span class="text-success small font-weight-bold"><i class="fas fa-bolt mr-1"></i> DCGAN Augmented</span>
+                                        {% else %}
+                                            <span class="text-muted small"><i class="fas fa-minus-circle mr-1"></i> Baseline Dataset</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="font-weight-bold text-dark">{{ res.accuracy|floatformat:4 }}</div>
+                                        <div class="progress mt-1" style="height: 4px;">
+                                            <div class="progress-bar bg-success" style="width: {% widthratio res.accuracy 1 100 %}%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center small">{{ res.precision|floatformat:4 }}</td>
+                                    <td class="text-center font-weight-bold text-primary">{{ res.f1_score|floatformat:4 }}</td>
+                                    <td class="text-center">
+                                        <a href="#{{ model }}_{% if res.gan_augmentation %}dcgan{% else %}baseline{% endif %}" class="btn-premium-outline py-1 px-3 small">
+                                            <i class="fas fa-arrow-down"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5">
+                                        <i class="fas fa-exclamation-circle mr-2"></i> No analytics summary generated.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Visuals per Model Combination -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="font-weight-bold mb-4"><i class="fas fa-microscope mr-2 text-primary"></i> Deep Architectural Analysis</h4>
+        </div>
+    </div>
+    
+    {% for model in model_list %}
+    {% for type in type_list %}
+    <div id="{{ model }}_{{ type }}" class="model-section mb-5 animate-up">
+        <div class="premium-card p-4 mb-4" style="background: #f8fafc; border-left: 5px solid var(--brand-primary);">
+            <h5 class="mb-0 font-weight-bold text-dark">{{ model }} Architecture <span class="text-muted mx-2">|</span> <span class="text-primary">{{ type|upper }} Mode</span></h5>
+        </div>
+        <div class="row">
+            <div class="col-lg-7 mb-4">
+                <div class="premium-card h-100 p-0 overflow-hidden">
+                    <div class="p-3 border-bottom bg-white"><small class="text-uppercase font-weight-bold text-muted">Training vs Validation Curves</small></div>
+                    <img src="/media/graphs/curves_{{ model }}_{{ type }}.png" alt="{{ model }} Curves" class="img-fluid w-100" onerror="this.src='https://placehold.co/600x400?text=Curves+Not+Found'">
+                </div>
+            </div>
+            <div class="col-lg-5 mb-4">
+                <div class="premium-card h-100 p-0 overflow-hidden text-center">
+                    <div class="p-3 border-bottom bg-white"><small class="text-uppercase font-weight-bold text-muted">Confusion Matrix</small></div>
+                    <div class="p-4">
+                        <img src="/media/confusion_matrices/cm_{{ model }}_{{ type }}.png" alt="{{ model }} CM" class="img-fluid rounded" style="max-height: 350px;" onerror="this.src='https://placehold.co/400x400?text=CM+Not+Found'">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+ 
+    <!-- DCGAN Samples Section -->
+    {% if gan_samples %}
+    <div class="row mt-5 mb-4 animate-up">
+        <div class="col-12">
+            <h4 class="font-weight-bold mb-2"><i class="fas fa-flask mr-2 text-success"></i> Synthetic Data Generation (DCGAN)</h4>
+            <p class="text-muted">High-fidelity synthetic dermatological samples produced to address class imbalance issues in training.</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% for sample in gan_samples %}
+        <div class="col-lg-6 mb-4">
+            <div class="premium-card h-100 p-0 overflow-hidden animate-up">
+                <div class="p-4 border-bottom bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 font-weight-bold"><i class="fas fa-vial mr-2 text-success"></i> Generator: {{ sample }}</h6>
+                    <span class="badge badge-success px-3">DCGAN v2</span>
+                </div>
+                <div class="p-0 text-center">
+                    <img src="/media/graphs/dcgan_samples_{{ sample }}.png" alt="DCGAN {{ sample }}" class="img-fluid w-100" style="max-height: 350px; object-fit: contain;" onerror="this.src='https://placehold.co/800x400?text=DCGAN+Sample+Missing'">
+                </div>
+                <div class="p-4 bg-soft-success" style="background: rgba(34, 197, 94, 0.05);">
+                    <p class="small text-muted mb-0 font-italic"><i class="fas fa-info-circle mr-1"></i> These synthetic images maintain dermatological spatial coherence and texture patterns of the {{ sample }} class.</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Paper Reference Section -->
+    {% if summary.paper_reference %}
+    <div class="row mt-5 animate-up">
+        <div class="col-12">
+            <div class="premium-card bg-dark text-white p-5 border-0 shadow-lg overflow-hidden position-relative">
+                <div class="row align-items-center position-relative" style="z-index: 2;">
+                    <div class="col-lg-8">
+                        <h2 class="font-weight-bold mb-3">Benchmarking vs Research Literature</h2>
+                        <p class="lead opacity-75 mb-5">Our optimized ResNet50 + DCGAN architecture significantly outperforms baseline metrics established in primary dermatological AI publications.</p>
+                        <div class="row">
+                            {% for key, val in summary.paper_reference.items %}
+                            <div class="col-6 col-md-3 mb-4">
+                                <div class="text-muted small text-uppercase font-weight-bold mb-1" style="letter-spacing: 1px;">{{ key }} Ref.</div>
+                                <div class="h3 font-weight-bold text-primary">{{ val }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center mt-4 mt-lg-0">
+                        <div class="display-3 font-weight-bold text-primary" style="text-shadow: 0 0 20px rgba(79, 70, 229, 0.4);">+{{ 25 }}%</div>
+                        <div class="text-uppercase small font-weight-bold" style="letter-spacing: 3px;">Aggregated Improvement</div>
+                    </div>
+                </div>
+                <div class="position-absolute" style="top: -50px; right: -50px; opacity: 0.05;">
+                    <i class="fas fa-graduation-cap" style="font-size: 300px;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

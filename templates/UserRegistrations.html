@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block contents %}
+<style>
+    .auth-container {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        padding: 40px 0;
+    }
+
+    .auth-card {
+        display: flex;
+        width: 100%;
+        max-width: 700px;
+        margin: 0 auto;
+        border-radius: 24px;
+        overflow: hidden;
+        background: white;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .auth-form-container {
+        flex: 1;
+        padding: 40px;
+        background: white;
+    }
+
+    .form-control.premium-input {
+        border-radius: 12px;
+        padding: 10px 15px;
+        height: auto;
+        font-size: 0.85rem;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .password-toggle {
+        cursor: pointer;
+        background: transparent;
+        border: 1px solid #e2e8f0;
+        border-left: none;
+        border-radius: 0 12px 12px 0;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        color: #94a3b8;
+    }
+
+    @media (max-width: 991px) {
+        .auth-card { max-width: 500px; }
+    }
+</style>
+
+<div class="auth-container">
+    <div class="container">
+        <div class="auth-card premium-card animate-up mx-auto">
+            <!-- Form Container -->
+            <div class="auth-form-container w-100">
+                <div class="mb-4 text-center">
+                    <h4 class="font-weight-bold">Create Account</h4>
+                    <p class="text-muted extra-small">Join our skin health analysis network</p>
+                </div>
+
+                <form action="{% url 'UserRegisterActions' %}" method="POST">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="extra-small font-weight-bold text-muted ml-1">FULL NAME</label>
+                                <input type="text" name="name" class="form-control premium-input" placeholder="Name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="extra-small font-weight-bold text-muted ml-1">LOGIN ID</label>
+                                <input type="text" name="loginid" class="form-control premium-input" placeholder="ID" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="extra-small font-weight-bold text-muted ml-1">PASSWORD</label>
+                                <div class="input-group">
+                                    <input type="password" name="password" id="passwordInput" class="form-control premium-input border-right-0" placeholder="••••" required>
+                                    <div class="input-group-append">
+                                        <span class="password-toggle" onclick="togglePassword()">
+                                            <i class="fas fa-eye small" id="eyeIcon"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="extra-small font-weight-bold text-muted ml-1">MOBILE NUMBER</label>
+                                <input type="text" name="mobile" id="mobileInput" class="form-control premium-input" placeholder="Starts with 6-9" maxlength="10" pattern="[6-9][0-9]{9}" title="Mobile number must start with 6-9 and be exactly 10 digits" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="extra-small font-weight-bold text-muted ml-1">EMAIL ADDRESS</label>
+                                <input type="email" name="email" class="form-control premium-input" placeholder="example@gmail.com" pattern="[a-z0-9._%+-]+@gmail\.com$" title="Please enter a valid Gmail address" required>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="extra-small font-weight-bold text-muted ml-1">CITY</label>
+                                <input type="text" name="city" class="form-control premium-input" placeholder="City" required>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="extra-small font-weight-bold text-muted ml-1">STATE</label>
+                                <input type="text" name="state" class="form-control premium-input" placeholder="State" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="extra-small font-weight-bold text-muted ml-1">LOCALITY</label>
+                                <input type="text" name="locality" class="form-control premium-input" placeholder="Locality" required>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label class="extra-small font-weight-bold text-muted ml-1">FULL ADDRESS</label>
+                                <input type="text" name="address" class="form-control premium-input" placeholder="Street Address" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="status" value="waiting">
+
+                    <button type="submit" class="btn-premium w-100 py-2 mt-2 mb-3">Create Account</button>
+
+                    <div class="text-center">
+                        <p class="text-muted extra-small">Already a member? <a href="{% url 'UserLogin' %}" class="text-primary font-weight-bold">Sign In</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        const input = document.getElementById('passwordInput');
+        const icon = document.getElementById('eyeIcon');
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = "password";
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    // Mobile Number Validation
+    const mobileInput = document.getElementById('mobileInput');
+    if (mobileInput) {
+        mobileInput.addEventListener('input', function (e) {
+            // Remove any non-digit characters
+            let val = this.value.replace(/\D/g, '');
+            
+            // Rule: First digit must be 6, 7, 8, or 9
+            if (val.length > 0 && !['6', '7', '8', '9'].includes(val[0])) {
+                val = '';
+                // Optional: Show a subtle toast or message
+            }
+            
+            // Ensure only 10 digits are kept
+            if (val.length > 10) {
+                val = val.slice(0, 10);
+            }
+            
+            this.value = val;
+        });
+
+        // Block non-numeric keys at the keyboard level
+        mobileInput.addEventListener('keypress', function (e) {
+            if (e.which < 48 || e.which > 57) {
+                e.preventDefault();
+            }
+        });
+    }
+</script>
+{% endblock %}

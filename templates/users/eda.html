@@ -1,0 +1,103 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block contents %}
+<div class="container py-4">
+    <div class="row mb-5 animate-up">
+        <div class="col-md-8">
+            <h1 class="display-5 font-weight-bold mb-2">Exploratory Data Analysis</h1>
+            <p class="text-muted">In-depth overview of the acne classification dataset and category balance.</p>
+        </div>
+        <div class="col-md-4 text-md-right d-flex align-items-center justify-content-md-end">
+            <div class="badge badge-soft-primary px-3 py-2 border">
+                <i class="fas fa-database mr-2"></i> 1,248 Images
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Distribution Section -->
+    <div class="row mb-4">
+        <div class="col-lg-8 mb-4">
+            <div class="premium-card h-100 p-0 overflow-hidden animate-up" style="animation-delay: 0.1s">
+                <div class="p-4 border-bottom d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0 font-weight-bold"><i class="fas fa-chart-bar mr-2 text-primary"></i> Class Distribution</h5>
+                    <small class="text-muted">Count per Category</small>
+                </div>
+                <div class="p-0 bg-white">
+                    <img src="/media/graphs/eda_class_distribution.png" alt="Class Distribution" class="img-fluid w-100" style="mix-blend-mode: multiply;">
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="premium-card h-100 p-0 overflow-hidden animate-up" style="animation-delay: 0.2s">
+                <div class="p-4 border-bottom">
+                    <h5 class="mb-0 font-weight-bold"><i class="fas fa-chart-pie mr-2 text-primary"></i> Percentage</h5>
+                </div>
+                <div class="p-0 bg-white">
+                    <img src="/media/graphs/eda_pie_chart.png" alt="Pie Chart" class="img-fluid w-100" style="mix-blend-mode: multiply;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Distribution Table Section -->
+    <div class="row mb-4">
+        <div class="col-12 mb-4">
+            <div class="premium-card animate-up" style="animation-delay: 0.3s">
+                <h5 class="font-weight-bold mb-4"><i class="fas fa-table mr-2 text-primary"></i> Dataset Split Comparison</h5>
+                <div class="table-responsive">
+                    <table class="table table-premium mb-0">
+                        <thead>
+                            <tr>
+                                <th class="border-0">Dermatological Class</th>
+                                <th class="border-0 text-center">Train Set</th>
+                                <th class="border-0 text-center">Validation</th>
+                                <th class="border-0 text-center">Test Set</th>
+                                <th class="border-0 text-center">Cumulative</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if eda_table %}
+                                {% for row in eda_table %}
+                                <tr>
+                                    <td class="font-weight-bold">{{ row.class }}</td>
+                                    <td class="text-center">{{ row.train }}</td>
+                                    <td class="text-center">{{ row.valid }}</td>
+                                    <td class="text-center">{{ row.test }}</td>
+                                    <td class="text-center font-weight-bold text-primary">
+                                        <span class="badge badge-soft-primary px-3">{{ row.total }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5">
+                                        <i class="fas fa-info-circle mr-2"></i> No distribution data currently indexed.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sample Images -->
+    <div class="row">
+        <div class="col-12">
+            <div class="premium-card p-0 overflow-hidden animate-up" style="animation-delay: 0.4s">
+                <div class="p-4 border-bottom">
+                    <h5 class="mb-0 font-weight-bold"><i class="fas fa-images mr-2 text-primary"></i> Dataset Visual Samples</h5>
+                </div>
+                <div class="p-0 bg-white text-center">
+                    <img src="/media/graphs/eda_sample_images.png" alt="Sample Images" class="img-fluid w-100" style="max-height: 500px; object-fit: contain;">
+                </div>
+                <div class="p-3 bg-light text-center">
+                    <small class="text-muted">High-resolution clinical captures used for ResNet50 training architecture.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

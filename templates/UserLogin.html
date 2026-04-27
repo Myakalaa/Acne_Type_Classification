@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block contents %}
+<style>
+    .auth-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        padding: 40px 0;
+    }
+
+        .auth-card {
+            display: flex;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            border-radius: 24px;
+            overflow: hidden;
+            background: white;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .auth-form-container {
+            flex: 1;
+            padding: 40px;
+            background: white;
+        }
+
+        .role-selector {
+            display: flex;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .role-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .role-tab.active {
+            color: white;
+        }
+
+        .role-tab.active#userBtn { background: #4f46e5; }
+        .role-tab.active#adminBtn { background: #0f172a; }
+
+        .password-toggle {
+            cursor: pointer;
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            border-left: none;
+            border-radius: 0 12px 12px 0;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            color: #94a3b8;
+        }
+
+        .form-control.premium-input {
+            border-radius: 12px;
+            padding: 12px 15px;
+            height: auto;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 991px) {
+            .auth-card { max-width: 400px; }
+        }
+    </style>
+
+    <div class="auth-container">
+        <div class="container">
+            <div class="auth-card premium-card animate-up">
+                <!-- Form Container -->
+                <div class="auth-form-container w-100">
+                    <div class="text-center mb-4">
+                        <h4 class="font-weight-bold" id="formTitle">User Login</h4>
+                        <p class="text-muted extra-small">Access your personal skin health records</p>
+                    </div>
+
+                    <form method="POST" action="{% url 'UserLogin' %}" id="loginForm">
+                        {% csrf_token %}
+                        
+                        <div class="role-selector">
+                            <input type="hidden" name="role" id="roleInput" value="user">
+                            <div class="role-tab active" id="userBtn" onclick="setRole('user')">
+                                <i class="fas fa-user-circle small"></i> User
+                            </div>
+                            <div class="role-tab" id="adminBtn" onclick="setRole('admin')">
+                                <i class="fas fa-user-shield small"></i> Admin
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="extra-small font-weight-bold text-muted ml-1">LOGIN ID</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-transparent border-right-0 py-0" style="border-radius: 12px 0 0 12px;"><i class="far fa-user text-muted small"></i></span>
+                                </div>
+                                <input type="text" name="loginid" class="form-control premium-input border-left-0" style="border-radius: 0 12px 12px 0;" placeholder="ID" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="extra-small font-weight-bold text-muted ml-1">PASSWORD</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-transparent border-right-0 py-0" style="border-radius: 12px 0 0 12px;"><i class="fas fa-lock text-muted small"></i></span>
+                                </div>
+                                <input type="password" name="pswd" id="passwordInput" class="form-control premium-input border-right-0 border-left-0" placeholder="••••" required>
+                                <div class="input-group-append">
+                                    <span class="password-toggle" onclick="togglePassword()">
+                                        <i class="fas fa-eye small" id="eyeIcon"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-premium w-100 py-2 mb-3">Sign In</button>
+
+                    <div class="text-center">
+                        <p class="text-muted small">New to the platform? <a href="{% url 'UserRegisterForm' %}" class="text-primary font-weight-bold">Create an account</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setRole(role) {
+        document.getElementById('roleInput').value = role;
+        const userBtn = document.getElementById('userBtn');
+        const adminBtn = document.getElementById('adminBtn');
+        const title = document.getElementById('formTitle');
+        const subtitle = title.nextElementSibling;
+        
+        if (role === 'user') {
+            userBtn.classList.add('active');
+            adminBtn.classList.remove('active');
+            title.innerText = "User Login";
+            subtitle.innerText = "Access your personal skin health records";
+        } else {
+            adminBtn.classList.add('active');
+            userBtn.classList.remove('active');
+            title.innerText = "Admin Portal";
+            subtitle.innerText = "Manage system users and global analytics";
+        }
+    }
+
+    function togglePassword() {
+        const input = document.getElementById('passwordInput');
+        const icon = document.getElementById('eyeIcon');
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = "password";
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+{% endblock %}

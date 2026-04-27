@@ -1,0 +1,326 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block contents %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="premium-card p-0 overflow-hidden mb-4 glass-dark" style="border-color: rgba(79, 70, 229, 0.3);">
+                <div class="p-3 d-flex align-items-center justify-content-between" style="background: rgba(15, 23, 42, 0.6); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div id="statusDot" class="live-dot" style="width: 10px; height: 10px; background: #64748b; border-radius: 50%;"></div>
+                        <h6 class="mb-0 font-weight-bold text-white small text-uppercase" style="letter-spacing: 1px;">Live AI Stream</h6>
+                        <span id="systemStatusBadge" class="badge badge-secondary ml-2 py-1 px-2" style="font-size: 0.6rem; opacity: 0.7;">System Inactive</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="badge badge-dark py-1 px-2 border border-secondary small" style="font-size: 0.6rem;">YOLOv5s</span>
+                        <span class="badge badge-dark py-1 px-2 border border-secondary small" style="font-size: 0.6rem;">640x640</span>
+                    </div>
+                </div>
+
+                <div class="position-relative bg-black" style="aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; min-height: 400px;">
+                    <img id="videoStream" src="" class="w-100 h-100" style="object-fit: contain; display: none;" alt="Live Feed">
+                    
+                    <!-- Start Camera Overlay -->
+                    <div id="cameraPrompt" class="position-absolute inset-0 w-100 h-100 flex-column align-items-center justify-content-center text-center p-4" style="background: rgba(15, 23, 42, 0.9); z-index: 20; display: flex;">
+                        <div class="mb-4" style="width: 80px; height: 80px; background: rgba(79, 70, 229, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-video text-primary h2 mb-0"></i>
+                        </div>
+                        <h5 class="text-white font-weight-bold">Ready to start detection?</h5>
+                        <p class="text-muted small mb-4" style="max-width: 250px;">Our AI will attempt to connect to your system's camera for real-time analysis.</p>
+                        <button id="startCameraBtn" class="btn-premium px-5">Start Live Stream</button>
+                    </div>
+
+                    <div id="loadingOverlay" class="position-absolute inset-0 w-100 h-100 d-none align-items-center justify-content-center" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 10;">
+                        <div class="spinner-border text-primary" role="status"></div>
+                    </div>
+                </div>
+
+                <div class="p-4 text-center" style="background: rgba(15, 23, 42, 0.03); border-top: 1px solid rgba(0,0,0,0.05);">
+                    <div class="d-flex flex-wrap gap-3 justify-content-center">
+                        <button id="captureBtn" class="btn-camera-action primary-glow mr-3">
+                            <i class="fas fa-camera"></i> Capture & Analyze
+                        </button>
+                        <button id="uploadBtn" class="btn-camera-action dark-outline-glow">
+                            <i class="fas fa-upload"></i> Upload Source
+                        </button>
+                        <input type="file" id="uploadInput" accept="image/*" hidden>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="premium-card h-100">
+                <h5 class="font-weight-bold mb-4">Diagnostics Panel</h5>
+                
+                <div id="instructionPanel">
+                    <div class="p-4 rounded-lg mb-4" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                        <h6 class="font-weight-bold small text-primary mb-2">Instructions</h6>
+                        <ul class="list-unstyled small text-muted mb-0">
+                            <li class="mb-2"><i class="fas fa-check-circle mr-2 text-success"></i> Ensure adequate lighting.</li>
+                            <li class="mb-2"><i class="fas fa-check-circle mr-2 text-success"></i> Position skin area in center.</li>
+                            <li><i class="fas fa-check-circle mr-2 text-success"></i> Hold steady for analysis.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="resultCard" class="d-none animate-up">
+                    <div class="p-4 rounded-lg mb-4 text-white" style="background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);">
+                        <h6 class="small text-uppercase font-weight-bold opacity-8 mb-2">Detection Result</h6>
+                        <h4 id="resultBadge" class="font-weight-bold mb-0">—</h4>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="small font-weight-bold text-muted text-uppercase mb-2">Clinical Summary</h6>
+                        <p id="summaryText" class="small text-dark"></p>
+                    </div>
+
+                    <img id="resultImage" class="w-100 rounded-lg shadow-sm border d-none mb-3" alt="Annotated Result">
+                    
+                    <button class="btn btn-light w-100 border small font-weight-bold py-2" onclick="location.reload()">
+                        <i class="fas fa-sync-alt mr-2"></i> Reset Feed
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    const video        = document.getElementById('videoStream');
+    const startCameraBtn = document.getElementById('startCameraBtn');
+    const cameraPrompt = document.getElementById('cameraPrompt');
+    const captureBtn   = document.getElementById('captureBtn');
+    const uploadBtn    = document.getElementById('uploadBtn');
+    const uploadInput  = document.getElementById('uploadInput');
+
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const resultCard     = document.getElementById('resultCard');
+    const instructionPanel = document.getElementById('instructionPanel');
+    const resultBadge    = document.getElementById('resultBadge');
+    const summaryText    = document.getElementById('summaryText');
+    const resultImage    = document.getElementById('resultImage');
+
+    const statusDot = document.getElementById('statusDot');
+    const statusBadge = document.getElementById('systemStatusBadge');
+
+    // Camera Health Check & Initialization
+    startCameraBtn.addEventListener('click', () => {
+        loadingOverlay.classList.remove('d-none');
+        startCameraBtn.disabled = true;
+        startCameraBtn.textContent = 'Verifying Hardware...';
+        
+        statusBadge.textContent = 'System Checking...';
+        statusBadge.className = 'badge badge-warning ml-2 py-1 px-2';
+        statusBadge.style.opacity = '1';
+
+        fetch("{% url 'check_camera' %}")
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Hardware is OK, now load the actual stream
+                    const feedUrl = "{% url 'video_feed' %}";
+                    const streamTester = new Image();
+                    
+                    streamTester.onload = () => {
+                        video.src = feedUrl;
+                        video.style.display = 'block';
+                        cameraPrompt.style.display = 'none';
+                        loadingOverlay.classList.add('d-none');
+                        
+                        statusBadge.textContent = 'Feed Active';
+                        statusBadge.className = 'badge badge-success ml-2 py-1 px-2';
+                        statusBadge.style.display = 'inline-block';
+                        
+                        statusDot.style.background = '#f43f5e';
+                        statusDot.style.boxShadow = '0 0 10px #f43f5e';
+                        statusDot.classList.add('active-pulse');
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Feed Started',
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 2000
+                        });
+                    };
+
+                    streamTester.onerror = () => {
+                        throw new Error("Stream connection failed");
+                    };
+
+                    streamTester.src = feedUrl;
+                } else {
+                    throw new Error(data.message);
+                }
+            })
+            .catch(error => {
+                loadingOverlay.classList.add('d-none');
+                startCameraBtn.disabled = false;
+                startCameraBtn.textContent = 'Start Live Stream';
+                
+                statusBadge.textContent = 'System Error';
+                statusBadge.className = 'badge badge-danger ml-2 py-1 px-2';
+                
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Hardware Error',
+                    text: error.message || 'We could not connect to your camera hardware.',
+                    confirmButtonText: 'Retry Check',
+                    footer: '<a href="#" onclick="uploadBtn.click()">Or use Image Upload fallback</a>'
+                });
+            });
+    });
+
+    function showResult(data, isUpload = false) {
+        loadingOverlay.classList.add('d-none');
+
+        if (data.status === 'success') {
+            resultCard.classList.remove('d-none');
+            instructionPanel.classList.add('d-none');
+
+            resultBadge.textContent = data.count > 0
+                ? `${data.result} (${data.count})`
+                : data.result;
+
+            summaryText.textContent = data.summary || 'No further clinical details available for this frame.';
+
+            if (isUpload && data.annotated_image_url) {
+                resultImage.src = data.annotated_image_url;
+                resultImage.classList.remove('d-none');
+            } else {
+                resultImage.classList.add('d-none');
+            }
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Analysis Complete',
+                text: data.result,
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Analysis Failed',
+                text: data.message
+            });
+        }
+    }
+
+    captureBtn.addEventListener('click', () => {
+        loadingOverlay.classList.remove('d-none');
+        
+        const canvas = document.createElement('canvas');
+        canvas.width  = video.naturalWidth  || 832;
+        canvas.height = video.naturalHeight || 832;
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        fetch("{% url 'capture_prediction' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ image: canvas.toDataURL('image/jpeg') })
+        })
+        .then(res => res.json())
+        .then(data => showResult(data, false))
+        .catch(() => {
+            loadingOverlay.classList.add('d-none');
+            Swal.fire({ icon: 'error', title: 'Connection Error', text: 'Failed to reach AI server.' });
+        });
+    });
+
+    uploadBtn.addEventListener('click', () => uploadInput.click());
+
+    uploadInput.addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) return;
+        this.value = '';
+
+        loadingOverlay.classList.remove('d-none');
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            fetch("{% url 'upload_live_prediction' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ image: e.target.result })
+            })
+            .then(res => res.json())
+            .then(data => showResult(data, true))
+            .catch(() => {
+                loadingOverlay.classList.add('d-none');
+                Swal.fire({ icon: 'error', title: 'Upload Failed', text: 'Image processing failed.' });
+            });
+        };
+        reader.readAsDataURL(file);
+    });
+</script>
+
+<style>
+    .inset-0 { top: 0; left: 0; right: 0; bottom: 0; }
+    .active-pulse { animation: pulse-red 2s infinite; }
+    
+    .btn-camera-action {
+        border: none;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+    }
+
+    .primary-glow {
+        background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+    }
+
+    .dark-outline-glow {
+        background: white;
+        color: var(--text-main);
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-camera-action:hover {
+        transform: translateY(-3px);
+    }
+
+    .primary-glow:hover {
+        box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        filter: brightness(1.1);
+    }
+
+    .dark-outline-glow:hover {
+        border-color: var(--brand-primary) !important;
+        color: var(--brand-primary);
+        box-shadow: 0 8px 25px rgba(79, 70, 229, 0.15);
+    }
+
+    @keyframes pulse-red {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+</style>
+{% endblock %}
